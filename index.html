@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Avtonarx | Kalkulyator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --text-secondary: #666666;
+            --glass-bg: rgba(0, 0, 0, 0.06);
+            --glass-border: rgba(0, 0, 0, 0.12);
+            --button-bg: #000000;
+            --button-text: #ffffff;
+            --grid-color: rgba(0, 0, 0, 0.03);
+            --focus-glow: rgba(0, 0, 0, 0.1);
+            --highlight-color: #000000;
+            --accent-color: #007AFF;
+        }
+
+        body.dark-mode {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --text-secondary: #999999;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --button-bg: #ffffff;
+            --button-text: #000000;
+            --grid-color: rgba(255, 255, 255, 0.02);
+            --focus-glow: rgba(255, 255, 255, 0.15);
+            --highlight-color: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease, color 0.3s ease;
+            line-height: 1.5;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, var(--grid-color) 0px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(90deg, var(--grid-color) 0px, transparent 1px, transparent 40px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid var(--glass-border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode .header {
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s ease;
+        }
+
+        .theme-toggle:active {
+            background: var(--glass-bg);
+            transform: scale(0.95);
+        }
+
+        .theme-icon {
+            width: 22px;
+            height: 22px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 24px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: var(--glass-bg);
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-tab.active {
+            background: var(--button-bg);
+            color: var(--button-text);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .fuel-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .fuel-option {
+            flex: 1;
+            padding: 16px 12px;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .fuel-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .fuel-option:has(input:checked) {
+            background: rgba(0, 122, 255, 0.1);
+            border-color: var(--accent-color);
+        }
+
+        .fuel-icon {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 8px;
+            opacity: 0.6;
+        }
+
+        .fuel-option:has(input:checked) .fuel-icon {
+            opacity: 1;
+            color: var(--accent-color);
+        }
+
+        .fuel-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .fuel-price {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .input-field, .region-select {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            border: 1.5px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 500;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        body.dark-mode .input-field, body.dark-mode .region-select {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .input-field:focus, .region-select:focus {
+            border-color: var(--highlight-color);
+            box-shadow: 0 0 0 4px var(--focus-glow);
+        }
+
+        .input-label {
+            position: absolute;
+            left: 48px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 17px;
+            color: var(--text-secondary);
+            pointer-events: none;
+            transition: all 0.3s ease;
+            background: transparent;
+            padding: 0 4px;
+        }
+
+        .input-field:focus ~ .input-label,
+        .input-field:not(:placeholder-shown) ~ .input-label {
+            top: -8px;
+            left: 44px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--highlight-color);
+            background: var(--bg-color);
+        }
+
+        .region-select {
+            cursor: pointer;
+            appearance: none;
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            pointer-events: none;
+            width: 12px;
+            height: 12px;
+            border-right: 2px solid var(--text-color);
+            border-bottom: 2px solid var(--text-color);
+            transform: translateY(-60%) rotate(45deg);
+        }
+
+        .route-info {
+            background: linear-gradient(135deg, rgba(0, 122, 255, 0.08) 0%, rgba(0, 122, 255, 0.03) 100%);
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .route-info.show {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .route-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .route-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .route-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .calculate-btn:active {
+            transform: scale(0.98);
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .result-label {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        .result-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .result-highlight {
+            background: var(--glass-bg);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 24px;
+            border: 1.5px solid var(--glass-border);
+        }
+
+        .result-highlight-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        .result-highlight-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--highlight-color);
+            margin: 8px 0;
+        }
+
+        .error-message {
+            display: none;
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.3);
+            color: #FF3B30;
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+                <rect x="4" y="12" width="24" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+                <circle cx="10" cy="24" r="3" stroke="currentColor" stroke-width="2"/>
+                <circle cx="22" cy="24" r="3" stroke="currentColor" stroke-width="2"/>
+                <path d="M6 12L10 6H22L26 12" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <div class="header-title">Avtonarx | Kalkulyator</div>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()">
+            <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg class="theme-icon moon-icon" style="display: none;" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="container">
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="mode-selector">
+            <button class="mode-tab active" onclick="switchMode('city')" id="cityTab">Shahar ichida</button>
+            <button class="mode-tab" onclick="switchMode('region')" id="regionTab">Viloyatlar aro</button>
+        </div>
+
+        <!-- CITY MODE -->
+        <div id="cityMode">
+            <div class="glass-card">
+                <div class="card-title">Yoqilg'i turini tanlang</div>
+                <div class="fuel-selector">
+                    <label class="fuel-option">
+                        <input type="radio" name="fuelType" value="benzin" checked onchange="updateFuelPrice()">
+                        <svg class="fuel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 2v20M16 2v20"/>
+                        </svg>
+                        <div class="fuel-name">Benzin</div>
+                        <div class="fuel-price">so'm</div>
+                    </label>
+                    <label class="fuel-option">
+                        <input type="radio" name="fuelType" value="propan" onchange="updateFuelPrice()">
+                        <svg class="fuel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 8h12M10 2v6M14 2v6"/>
+                        </svg>
+                        <div class="fuel-name">Propan</div>
+                        <div class="fuel-price">so'm</div>
+                    </label>
+                    <label class="fuel-option">
+                        <input type="radio" name="fuelType" value="elektr" onchange="updateFuelPrice()">
+                        <svg class="fuel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                        </svg>
+                        <div class="fuel-name">Elektr</div>
+                        <div class="fuel-price">so'm/kWh</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-title">Ma'lumotlarni kiriting</div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="distance" placeholder=" " step="0.1">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                        </svg>
+                        <label class="input-label">Oylik masofa (km)</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="consumption" placeholder=" " step="0.1">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 15h18M3 15v6h18v-6M3 15l3-12h12l3 12"/>
+                            <circle cx="8" cy="18" r="1" fill="currentColor"/><circle cx="16" cy="18" r="1" fill="currentColor"/>
+                        </svg>
+                        <label class="input-label" id="consumptionLabel">Yoqilg'i sarfi (l / 100km)</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="fuelPrice" placeholder=" " value="8500">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/>
+                        </svg>
+                        <label class="input-label" id="fuelPriceLabel">Benzin narxi (so'm)</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="serviceCost" placeholder=" ">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                        <label class="input-label">Oylik servis xarajati (so'm)</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="usdRate" placeholder=" " value="12750">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <label class="input-label">Dollar kursi (so'm)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGION MODE -->
+        <div id="regionMode" class="hidden">
+            <div class="glass-card">
+                <div class="card-title">Yoqilg'i turini tanlang</div>
+                <div class="fuel-selector">
+                    <label class="fuel-option">
+                        <input type="radio" name="fuelTypeRegion" value="benzin" checked onchange="updateFuelPriceRegion()">
+                        <svg class="fuel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 2v20M16 2v20"/>
+                        </svg>
+                        <div class="fuel-name">Benzin</div>
+                        <div class="fuel-price">8,500 so'm</div>
+                    </label>
+                    <label class="fuel-option">
+                        <input type="radio" name="fuelTypeRegion" value="propan" onchange="updateFuelPriceRegion()">
+                        <svg class="fuel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 8h12M10 2v6M14 2v6"/>
+                        </svg>
+                        <div class="fuel-name">Propan</div>
+                        <div class="fuel-price">4,200 so'm</div>
+                    </label>
+                    <label class="fuel-option">
+                        <input type="radio" name="fuelTypeRegion" value="elektr" onchange="updateFuelPriceRegion()">
+                        <svg class="fuel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                        </svg>
+                        <div class="fuel-name">Elektr</div>
+                        <div class="fuel-price">600 so'm/kWh</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-title">Marshrutni tanlang</div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/>
+                        </svg>
+                        <select class="region-select" id="fromRegion" onchange="updateRoute()">
+                            <option value="">Qayerdan</option>
+                            <option value="toshkent">Toshkent</option>
+                            <option value="samarqand">Samarqand</option>
+                            <option value="buxoro">Buxoro</option>
+                            <option value="andijon">Andijon</option>
+                            <option value="fargona">Farg'ona</option>
+                            <option value="namangan">Namangan</option>
+                            <option value="qashqadaryo">Qashqadaryo</option>
+                            <option value="surxondaryo">Surxondaryo</option>
+                            <option value="jizzax">Jizzax</option>
+                            <option value="sirdaryo">Sirdaryo</option>
+                            <option value="navoiy">Navoiy</option>
+                            <option value="xorazm">Xorazm</option>
+                        </select>
+                        <div class="select-arrow"></div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <select class="region-select" id="toRegion" onchange="updateRoute()">
+                            <option value="">Qayerga</option>
+                            <option value="toshkent">Toshkent</option>
+                            <option value="samarqand">Samarqand</option>
+                            <option value="buxoro">Buxoro</option>
+                            <option value="andijon">Andijon</option>
+                            <option value="fargona">Farg'ona</option>
+                            <option value="namangan">Namangan</option>
+                            <option value="qashqadaryo">Qashqadaryo</option>
+                            <option value="surxondaryo">Surxondaryo</option>
+                            <option value="jizzax">Jizzax</option>
+                            <option value="sirdaryo">Sirdaryo</option>
+                            <option value="navoiy">Navoiy</option>
+                            <option value="xorazm">Xorazm</option>
+                        </select>
+                        <div class="select-arrow"></div>
+                    </div>
+                </div>
+
+                <div class="route-info" id="routeInfo">
+                    <div class="route-detail">
+                        <span class="route-label">📍 Masofa</span>
+                        <span class="route-value" id="routeDistance">0 km</span>
+                    </div>
+                    <div class="route-detail">
+                        <span class="route-label">⏱️ Taxminiy vaqt</span>
+                        <span class="route-value" id="routeTime">0 soat</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-title">Qo'shimcha ma'lumotlar</div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="tripsPerMonth" placeholder=" " value="1" min="1">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <label class="input-label">Oylik safar soni</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="consumptionRegion" placeholder=" " step="0.1">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 15h18M3 15v6h18v-6M3 15l3-12h12l3 12"/>
+                            <circle cx="8" cy="18" r="1" fill="currentColor"/><circle cx="16" cy="18" r="1" fill="currentColor"/>
+                        </svg>
+                        <label class="input-label" id="consumptionLabelRegion">Yoqilg'i sarfi (l / 100km)</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="fuelPriceRegion" placeholder=" " value="8500">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/>
+                        </svg>
+                        <label class="input-label" id="fuelPriceLabelRegion">Benzin narxi (so'm)</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="serviceCostRegion" placeholder=" ">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                        <label class="input-label">Oylik servis xarajati (so'm)</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input type="number" class="input-field" id="usdRateRegion" placeholder=" " value="12750">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <label class="input-label">Dollar kursi (so'm)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateExpenses()">Hisoblash</button>
+
+        <div class="glass-card result-section" id="resultSection">
+            <div class="card-title">Natijalar</div>
+            <div class="result-row">
+                <span class="result-label">Oylik yoqilg'i xarajati</span>
+                <span class="result-value" id="fuelCost">0 so'm</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Servis xarajati</span>
+                <span class="result-value" id="serviceCostResult">0 so'm</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Umumiy xarajat</span>
+                <span class="result-value" id="totalCost">0 so'm</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">Dollar ekvivalenti</span>
+                <span class="result-value" id="usdEquivalent">$0</span>
+            </div>
+            <div class="result-highlight">
+                <div class="result-highlight-text">Sizning mashinangiz oyiga</div>
+                <div class="result-highlight-value" id="highlightValue">0 so'm</div>
+                <div class="result-highlight-text">yeydi</div>
+                <button class="calculate-btn" style="margin-top:16px;" onclick="sendResultToBot()">
+                Natijani Telegramga yuborish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const regionDistances = {
+            'toshkent-samarqand': 275, 'toshkent-buxoro': 450, 'toshkent-andijon': 350, 'toshkent-fargona': 330,
+            'toshkent-namangan': 315, 'toshkent-qashqadaryo': 370, 'toshkent-surxondaryo': 520, 'toshkent-jizzax': 180,
+            'toshkent-sirdaryo': 95, 'toshkent-navoiy': 360, 'toshkent-xorazm': 480, 'samarqand-buxoro': 220,
+            'samarqand-andijon': 480, 'samarqand-fargona': 460, 'samarqand-namangan': 445, 'samarqand-qashqadaryo': 145,
+            'samarqand-surxondaryo': 310, 'samarqand-jizzax': 95, 'samarqand-sirdaryo': 215, 'samarqand-navoiy': 140,
+            'samarqand-xorazm': 620, 'buxoro-andijon': 700, 'buxoro-fargona': 680, 'buxoro-namangan': 665,
+            'buxoro-qashqadaryo': 340, 'buxoro-surxondaryo': 500, 'buxoro-jizzax': 300, 'buxoro-sirdaryo': 435,
+            'buxoro-navoiy': 120, 'buxoro-xorazm': 450, 'andijon-fargona': 80, 'andijon-namangan': 75,
+            'andijon-qashqadaryo': 590, 'andijon-surxondaryo': 750, 'andijon-jizzax': 380, 'andijon-sirdaryo': 390,
+            'andijon-navoiy': 620, 'andijon-xorazm': 830, 'fargona-namangan': 55, 'fargona-qashqadaryo': 570,
+            'fargona-surxondaryo': 730, 'fargona-jizzax': 360, 'fargona-sirdaryo': 370, 'fargona-navoiy': 600,
+            'fargona-xorazm': 810, 'namangan-qashqadaryo': 560, 'namangan-surxondaryo': 720, 'namangan-jizzax': 350,
+            'namangan-sirdaryo': 360, 'namangan-navoiy': 590, 'namangan-xorazm': 800, 'qashqadaryo-surxondaryo': 180,
+            'qashqadaryo-jizzax': 250, 'qashqadaryo-sirdaryo': 320, 'qashqadaryo-navoiy': 240, 'qashqadaryo-xorazm': 770,
+            'surxondaryo-jizzax': 410, 'surxondaryo-sirdaryo': 480, 'surxondaryo-navoiy': 400, 'surxondaryo-xorazm': 930,
+            'jizzax-sirdaryo': 140, 'jizzax-navoiy': 220, 'jizzax-xorazm': 610, 'sirdaryo-navoiy': 310,
+            'sirdaryo-xorazm': 530, 'navoiy-xorazm': 520
+        };
+
+        const fuelPrices = { benzin: 8500, propan: 4200, elektr: 600 };
+        let currentMode = 'city';
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            document.querySelector('.sun-icon').style.display = isDark ? 'none' : 'block';
+            document.querySelector('.moon-icon').style.display = isDark ? 'block' : 'none';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+
+            // THEME LOAD
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.querySelector('.sun-icon').style.display = 'none';
+                document.querySelector('.moon-icon').style.display = 'block';
+            }
+
+            // SAVED FUEL PRICE LOAD
+            const savedPrice = localStorage.getItem('fuelPrice');
+            if (savedPrice) {
+                document.getElementById('fuelPrice').value = savedPrice;
+            }
+
+            const savedPriceRegion = localStorage.getItem('fuelPriceRegion');
+            if (savedPriceRegion) {
+                document.getElementById('fuelPriceRegion').value = savedPriceRegion;
+            }
+
+            // USER EDIT DETECT
+            document.getElementById('fuelPrice').addEventListener('input', function() {
+                this.dataset.userEdited = "true";
+                localStorage.setItem('fuelPrice', this.value);
+            });
+
+            document.getElementById('fuelPriceRegion').addEventListener('input', function() {
+                this.dataset.userEdited = "true";
+                localStorage.setItem('fuelPriceRegion', this.value);
+            });
+
+        });
+
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('cityTab').classList.toggle('active', mode === 'city');
+            document.getElementById('regionTab').classList.toggle('active', mode === 'region');
+            document.getElementById('cityMode').classList.toggle('hidden', mode !== 'city');
+            document.getElementById('regionMode').classList.toggle('hidden', mode !== 'region');
+            document.getElementById('resultSection').classList.remove('show');
+        }
+
+        function updateFuelPrice() {
+            const fuel = document.querySelector('input[name="fuelType"]:checked').value;
+            const priceInput = document.getElementById('fuelPrice');
+            if (!priceInput.dataset.userEdited) {
+                priceInput.value = fuelPrices[fuel];
+            }
+            const isElektr = fuel === 'elektr';
+            document.getElementById('consumptionLabel').textContent = isElektr ? 'Elektr sarfi (kWh / 100km)' : (fuel === 'propan' ? 'Propan sarfi (l / 100km)' : 'Yoqilg\'i sarfi (l / 100km)');
+            document.getElementById('fuelPriceLabel').textContent = isElektr ? 'Elektr narxi (so\'m / kWh)' : (fuel === 'propan' ? 'Propan narxi (so\'m)' : 'Benzin narxi (so\'m)');
+        }
+
+        function updateFuelPriceRegion() {
+            const fuel = document.querySelector('input[name="fuelTypeRegion"]:checked').value;
+            const priceInput = document.getElementById('fuelPriceRegion');
+
+            // faqat user o'zgartirmagan bo'lsa default qo'yadi
+            if (!priceInput.dataset.userEdited) {
+                priceInput.value = fuelPrices[fuel];
+            }
+
+            const isElektr = fuel === 'elektr';
+
+            document.getElementById('consumptionLabelRegion').textContent =
+                isElektr ? 'Elektr sarfi (kWh / 100km)' :
+                (fuel === 'propan'
+                    ? 'Propan sarfi (l / 100km)'
+                    : 'Yoqilg\'i sarfi (l / 100km)');
+
+            document.getElementById('fuelPriceLabelRegion').textContent =
+                isElektr ? 'Elektr narxi (so\'m / kWh)' :
+                (fuel === 'propan'
+                    ? 'Propan narxi (so\'m)'
+                    : 'Benzin narxi (so\'m)');
+        }
+
+
+        function updateRoute() {
+            const from = document.getElementById('fromRegion').value;
+            const to = document.getElementById('toRegion').value;
+            if (from && to && from !== to) {
+                const dist = regionDistances[`${from}-${to}`] || regionDistances[`${to}-${from}`];
+                if (dist) {
+                    document.getElementById('routeDistance').textContent = `${dist} km`;
+                    const hrs = Math.floor(dist / 80);
+                    const mins = Math.round((dist % 80) / 80 * 60);
+                    document.getElementById('routeTime').textContent = `${hrs} soat ${mins} daqiqa`;
+                    document.getElementById('routeInfo').classList.add('show');
+                    return;
+                }
+            }
+            document.getElementById('routeInfo').classList.remove('show');
+        }
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('uz-UZ').format(Math.round(num));
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('errorMessage');
+            err.textContent = msg;
+            err.classList.add('show');
+            setTimeout(() => err.classList.remove('show'), 4000);
+        }
+
+        function calculateExpenses() {
+            if (currentMode === 'city') {
+                const dist = parseFloat(document.getElementById('distance').value);
+                const cons = parseFloat(document.getElementById('consumption').value);
+                const price = parseFloat(document.getElementById('fuelPrice').value);
+                const service = parseFloat(document.getElementById('serviceCost').value) || 0;
+                const usd = parseFloat(document.getElementById('usdRate').value);
+                
+                if (!dist || dist <= 0) return showError('Iltimos, to\'g\'ri masofa kiriting');
+                if (!cons || cons <= 0) return showError('Iltimos, to\'g\'ri yoqilg\'i sarfini kiriting');
+                if (!price || price <= 0) return showError('Iltimos, to\'g\'ri narxni kiriting');
+                if (!usd || usd <= 0) return showError('Iltimos, to\'g\'ri dollar kursini kiriting');
+                
+                const fuelCost = (dist * cons / 100) * price;
+                displayResults(fuelCost, service, fuelCost + service, (fuelCost + service) / usd);
+            } else {
+                const from = document.getElementById('fromRegion').value;
+                const to = document.getElementById('toRegion').value;
+                if (!from || !to) return showError('Iltimos, ikkala viloyatni ham tanlang');
+                if (from === to) return showError('Iltimos, turli viloyatlarni tanlang');
+                
+                const dist = regionDistances[`${from}-${to}`] || regionDistances[`${to}-${from}`];
+                if (!dist) return showError('Ushbu marshrut topilmadi');
+                
+                const trips = parseFloat(document.getElementById('tripsPerMonth').value) || 1;
+                const cons = parseFloat(document.getElementById('consumptionRegion').value);
+                const price = parseFloat(document.getElementById('fuelPriceRegion').value);
+                const service = parseFloat(document.getElementById('serviceCostRegion').value) || 0;
+                const usd = parseFloat(document.getElementById('usdRateRegion').value);
+                
+                if (!cons || cons <= 0) return showError('Iltimos, to\'g\'ri yoqilg\'i sarfini kiriting');
+                if (!price || price <= 0) return showError('Iltimos, to\'g\'ri narxni kiriting');
+                if (!usd || usd <= 0) return showError('Iltimos, to\'g\'ri dollar kursini kiriting');
+                if (trips <= 0) return showError('Safar soni kamida 1 bo\'lishi kerak');
+                
+                const totalDist = dist * 2 * trips;
+                const fuelCost = (totalDist * cons / 100) * price;
+                displayResults(fuelCost, service, fuelCost + service, (fuelCost + service) / usd);
+            }
+        }
+
+        function displayResults(fuel, service, total, usd) {
+            document.getElementById('resultSection').classList.add('show');
+            document.getElementById('fuelCost').textContent = formatNumber(fuel) + ' so\'m';
+            document.getElementById('serviceCostResult').textContent = formatNumber(service) + ' so\'m';
+            document.getElementById('totalCost').textContent = formatNumber(total) + ' so\'m';
+            document.getElementById('usdEquivalent').textContent = '$' + usd.toFixed(2);
+            document.getElementById('highlightValue').textContent = formatNumber(total) + ' so\'m';
+            setTimeout(() => document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+        }
+
+        function sendResultToBot() {
+            if (!window.Telegram?.WebApp) return;
+
+            const data = {
+                total: document.getElementById('totalCost').textContent,
+                usd: document.getElementById('usdEquivalent').textContent,
+                mode: currentMode
+            };
+
+            Telegram.WebApp.sendData(JSON.stringify(data));
+            Telegram.WebApp.close();
+        }
+
+
+        if (window.Telegram?.WebApp) {
+            window.Telegram.WebApp.ready();
+            window.Telegram.WebApp.expand();
+        }
+    </script>
+</body>
+</html>
